@@ -1,7 +1,6 @@
 # .github/workflows/pr-ci.yml
-# Install → typecheck → build (docs/ci/pipeline-design.md).
-# Script names from docs/ci/project-ci-inventory.md / package.json.
-# Lint and test are MISSING — do not add them until those scripts exist.
+# Order from docs/ci/pipeline-design.md: cheaper checks before slower build.
+# Scripts from package.json (lint/test added this step; see docs/ci/ci-scripts-notes.md).
 
 name: PR CI
 
@@ -12,7 +11,7 @@ on:
 
 jobs:
   ci:
-    name: Typecheck and build
+    name: Quality checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -28,9 +27,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Test
+        run: npm run test
+
       - name: Build
         run: npm run build
-
