@@ -61,3 +61,34 @@ Triggers: `pull_request` to `main` with types `opened`, `synchronize`, and `reop
 ## Notes for Sprint 6 handoff
 
 A **red** required check should block merge. A **green** check means automated quality gates passed — not that product review is done. Enable the settings above only if you have admin access; otherwise hand this file to a maintainer.
+
+## Enforcement record
+
+This section was added after the existing checklist. The sections above stay in this file. They describe the rules we intended. This section records what GitHub actually saved. Branch protection is a GitHub website setting, not code. Writing this file does not turn a rule on. A rule that did not save is not enforced. Do not describe it as on.
+
+- Date: 2026-11-30
+- GitHub user who tried: AmmonSwenson
+- Repository visibility seen on the repo page: public
+- Could open Settings and change rules: yes, I am an admin
+- Screen used: classic branch protection
+- Branch name pattern: main
+- Paid upgrade: No paid GitHub upgrade was purchased.
+
+### Intended rules versus what saved
+
+Copied from docs/ci/pr-approval-roles.md: the human reviewer who may approve is GitHub collaborator `thortek`; the maintainer who may merge is the same person, `thortek`. The roles file does not name an approval count, so this attempt used **1** because this gate needs at least one human approval. The AI assistant is not an approver.
+
+- Require a pull request before merging. Wanted: yes. Result: **saved**. What I saw after refresh: `main` still has required pull request reviews (`required_approving_review_count` is 1). Open sample pull request 1 shows `REVIEW_REQUIRED` and remains Open, not Merged. I did not click Merge.
+- Human approvals before merge. Count and approver roles from docs/ci/pr-approval-roles.md: count **1**; approver is `thortek` (human reviewer). Count is at least 1. The AI assistant is not an approver. Result: **saved**. What I saw after refresh: required approving review count is still 1. GitHub does not list a chat assistant as a reviewer.
+- Required status check from the existing workflow `.github/workflows/pr-ci.yml`. Exact check name selected: **Quality checks** (job `name` on workflow **PR CI**; a finished Actions run on pull request 1 showed that name). No new workflow was added. Result: **saved**. What I saw after refresh: required status checks still list `Quality checks`, with “require branches to be up to date” (`strict: true`). Lock branch is off. Required signed commits are off. Required deployments were not turned on.
+- Who may merge, from docs/ci/pr-approval-roles.md: GitHub collaborator `thortek`. Did GitHub limit merge to those people? **no**. This user-owned public repository has no branch restriction list (org team restrictions were not available). That limit is **not enforced** by GitHub.
+
+### Gaps
+
+- GitHub does **not** restrict who may merge to `thortek` only. Result: not shown / could not set. That merger limit is **not enforced**.
+- `enforce_admins` is off, so a repository admin could still push in ways a required review would not catch. That extra force is **not enforced**.
+- Bypass-list UI was **not shown** on this classic protection save; nobody was added as a bypass, including the AI.
+
+### What humans still do
+
+People still follow docs/ci/human-judgment-checklist.md and docs/ci/ai-review-orchestration.md before merge, including for sign-in, money, privacy, and product intent. The sample review in docs/ci/sample-pr-review/critique-and-prompt-revision.md is advice only and is **not** a required status check. The AI assistant does not approve or merge (`docs/ci/ai-review-overlay-brief.md`). The existing pr-ci workflow remains the only automated check this record tried to require. The sample pull request with the planted privacy mistake stays unmerged.
