@@ -44,7 +44,7 @@ Rehearsal result (from `docs/saved-properties/demo-rehearsal.md` only): blocked 
 
 Source: `.github/workflows/pr-ci.yml`. Do not edit that file. Do not add a workflow.
 
-Job name copied from that file: `ci`, displayed as Quality checks.
+Job name copied from that file: quality
 
 These existing checks must pass (YAML step names and the five required names):
 
