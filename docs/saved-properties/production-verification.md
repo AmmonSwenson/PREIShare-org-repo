@@ -4,7 +4,7 @@ Live proof on the existing Production site. Topic 1's local checklist is already
 
 ## Result
 - Result: FAIL
-- Checked at: 2026-12-11, 12:48–12:49 America/Denver (MST)
+- Checked at: 2026-12-11, 12:48–12:49 America/Denver (MST); Logs view reopened 2026-12-11, 13:06–13:07 America/Denver (MST) after a repeat Production visit
 - Checker: Ammon Swenson
 
 ## Production URL
@@ -37,10 +37,10 @@ Rejected (not used as proof): unique deployment host from the latest GitHub Prod
 
 ## Deployment logs
 - Project: existing Hobby project, not a new project
-- Deployment: Production deployment named in the deploy-check doc (GitHub deployment 8481085629, commit `030c00080450f9262443d2afd233f075d8ada488`, target Production). A later Production deployment for the env-var docs commit `e5256e51a998d3cbcf01eec175ce636b76acf9c9` (GitHub deployment 8481361100) also targets Production on this same stable URL. Logs were not taken from a Preview deployment.
-- Log view label: Logs or Runtime Logs were not opened. This checker has no Vercel dashboard token and no `vercel` CLI.
-- Time window: 2026-12-11 12:48–12:49 America/Denver (MST)
-- What the logs showed: log view empty / not observed. No log lines were invented. Curl response headers for the visit included `server: Vercel` and HTTP 200 / 307 as recorded above; those headers are not a substitute for the Logs page.
+- Deployment: Production deployment named in the deploy-check doc (GitHub deployment 8481085629, commit `030c00080450f9262443d2afd233f075d8ada488`, target Production). Opened that deployment's host Deployment page (Logs tab visible). Did not open a Preview deployment. The visit at 12:48 MST was served by later Production on the same stable URL; that Production Deployment page was opened too.
+- Log view label: Logs (tab on the Production deployment page; sidebar also lists Logs). The same page includes a Runtime Logs heading.
+- Time window: visit 2026-12-11 12:48–12:49 America/Denver (MST); log view opened for a repeat visit 2026-12-11 13:06–13:07 America/Denver (MST) on the same Production URL (`/`, `/saved` 307 to `/login`, `/login`)
+- What the logs showed: the opened log view was empty. No request rows. No path such as `/saved`. No status numbers. No error lines. The Deployment page showed unlabeled placeholders (Created, Status, Duration, Environment, Domains, Source) and a Runtime Logs skeleton with no entries. The dedicated Logs URL required Vercel sign-in, so it did not list rows either. No log lines were invented. Curl response headers were not used as log lines.
 - Secret values pasted: no
 
 ## Comparison
@@ -90,6 +90,6 @@ Production client module supabase.client-D9y5epvW.js throws Missing VITE_SUPABAS
 No Investor A account. Did not type a password. Did not save, did not open a signed-in /saved list, did not see More Like This, did not remove a save.
 No Investor B account. Privacy not observed. Not assumed.
 
-Vercel CLI not installed. No dashboard token. Logs / Runtime Logs page not opened. Empty / not observed. Did not invent log lines.
+Opened Logs on the existing Hobby Production deployment (Logs tab and Runtime Logs heading). Opened log view was empty: no `/saved` path, no statuses, no errors. Dedicated Logs URL showed Vercel sign-in, not rows. Did not invent log lines. Did not treat curl headers as logs.
 
 Did not edit src/routes/saved.tsx. Did not create a hosting project. Did not copy env values.
