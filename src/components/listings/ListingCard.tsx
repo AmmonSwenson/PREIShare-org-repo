@@ -1,3 +1,5 @@
+import { SavePropertyButton } from './SavePropertyButton'
+
 export type ListingCardListing = {
   id: string
   title: string
@@ -10,6 +12,7 @@ export type ListingCardListing = {
 
 export type ListingCardProps = {
   listing: ListingCardListing
+  initiallySaved?: boolean
 }
 
 function formatPrice(price: number): string {
@@ -20,7 +23,10 @@ function formatPrice(price: number): string {
   }).format(price)
 }
 
-export function ListingCard({ listing }: ListingCardProps) {
+export function ListingCard({
+  listing,
+  initiallySaved = false,
+}: ListingCardProps) {
   return (
     <article
       aria-label={listing.title}
@@ -38,6 +44,12 @@ export function ListingCard({ listing }: ListingCardProps) {
       <p className="mt-1 mb-0 text-sm text-[var(--sea-ink-soft)]">
         Status: {listing.status.replaceAll('_', ' ')}
       </p>
+      <div className="mt-4">
+        <SavePropertyButton
+          propertyId={listing.id}
+          initiallySaved={initiallySaved}
+        />
+      </div>
     </article>
   )
 }

@@ -9,6 +9,7 @@ export type DashboardNavPath =
   | '/dashboard/portfolio'
   | '/dashboard/deals'
   | '/dashboard/profile'
+  | '/saved'
 
 export type NavItemConfig = {
   label: string
@@ -46,6 +47,11 @@ export const dashboardNavItems: readonly NavItemConfig[] = [
     label: 'Profile',
     path: '/dashboard/profile',
     title: 'Your profile',
+  },
+  {
+    label: 'Saved',
+    path: '/saved',
+    title: 'Your saved properties',
   },
 ]
 

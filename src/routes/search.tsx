@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { SearchResults } from '../components/search/SearchResults'
 
 export const Route = createFileRoute('/search')({
   component: PropertySearchPage,
@@ -11,13 +12,6 @@ type SearchResult = {
   description: string | null
   city?: string | null
   similarity: number
-}
-
-function snippet(text: string | null, max = 160): string {
-  if (!text) return 'No description.'
-  const trimmed = text.trim()
-  if (trimmed.length <= max) return trimmed
-  return `${trimmed.slice(0, max).trimEnd()}…`
 }
 
 function PropertySearchPage() {
@@ -116,28 +110,7 @@ function PropertySearchPage() {
           </p>
         ) : null}
 
-        {results.length > 0 ? (
-          <ol className="mt-8 m-0 list-decimal space-y-4 pl-5">
-            {results.map((result) => (
-              <li key={result.id} className="text-[var(--sea-ink)]">
-                <strong>{result.title}</strong>
-                {result.city ? (
-                  <span className="text-[var(--sea-ink-soft)]"> · {result.city}</span>
-                ) : null}
-                <div className="mt-1 text-sm leading-6 text-[var(--sea-ink-soft)]">
-                  {snippet(result.description)}
-                </div>
-                <div className="mt-1 text-sm">
-                  Similarity:{' '}
-                  {typeof result.similarity === 'number' &&
-                  Number.isFinite(result.similarity)
-                    ? result.similarity.toFixed(3)
-                    : '—'}
-                </div>
-              </li>
-            ))}
-          </ol>
-        ) : null}
+        <SearchResults results={results} />
 
         <p className="mt-8 mb-0 text-sm text-[var(--sea-ink-soft)]">
           Scores come from the server. This page does not re-rank results.{' '}
