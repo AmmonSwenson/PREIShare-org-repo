@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { createServerFn, useServerFn } from '@tanstack/react-start'
-import type { SavedProperty } from '../../types/saved-property'
 
 const MAX_SIMILAR = 3
 
@@ -10,7 +9,7 @@ type SimilarListing = {
 }
 
 type MoreLikeThisProps = {
-  saved: SavedProperty
+  propertyId: string
 }
 
 type SimilarLoadResult =
@@ -18,40 +17,56 @@ type SimilarLoadResult =
   | { ok: false }
 
 /**
- * Thin server forwarder. Calls the existing Sprint 5 helper
- * searchPropertiesByText in src/lib/property-search.ts (which already
- * invokes match_properties). Does not define a second match function.
+ * Thin server forwarder. Looks up catalog listing text for this property id,
+ * then calls searchPropertiesByText in src/lib/property-search.ts (which
+ * already invokes match_properties). Does not query saved_properties.
  */
 const loadSimilarListings = createServerFn({ method: 'POST' })
   .validator((input: unknown) => {
     if (typeof input !== 'object' || input === null) {
       throw new Error('Invalid similar-listings request')
     }
-    const record = input as { query?: unknown; excludeId?: unknown }
-    const query = typeof record.query === 'string' ? record.query.trim() : ''
-    const excludeId =
-      typeof record.excludeId === 'string' ? record.excludeId : ''
-    return { query, excludeId }
+    const record = input as { propertyId?: unknown }
+    const propertyId =
+      typeof record.propertyId === 'string' ? record.propertyId.trim() : ''
+    if (!propertyId) {
+      throw new Error('A property id is required')
+    }
+    return { propertyId }
   })
   .handler(async ({ data }): Promise<SimilarLoadResult> => {
+    const { createServerSupabaseClient } = await import(
+      '../../lib/supabase/server'
+    )
     const { searchPropertiesByText } = await import('../../lib/property-search')
-    const matches = await searchPropertiesByText(data.query, MAX_SIMILAR + 2)
+    const supabase = createServerSupabaseClient()
+    const { data: listing, error } = await supabase
+      .from('properties')
+      .select('title, description')
+      .eq('id', data.propertyId)
+      .maybeSingle()
+
+    if (error || !listing || typeof listing !== 'object') {
+      return { ok: true, items: [] }
+    }
+    const record = listing as { title?: unknown; description?: unknown }
+    const title = typeof record.title === 'string' ? record.title.trim() : ''
+    const description =
+      typeof record.description === 'string' ? record.description.trim() : ''
+    const query = [title, description].filter((part) => part.length > 0).join(' ')
+    if (!query) {
+      return { ok: true, items: [] }
+    }
+
+    const matches = await searchPropertiesByText(query, MAX_SIMILAR + 2)
     const others = matches
-      .filter((row) => row.id !== data.excludeId)
+      .filter((row) => row.id !== data.propertyId)
       .slice(0, MAX_SIMILAR)
       .map((row) => ({ id: row.id, title: row.title }))
     return { ok: true, items: others }
   })
 
-function listingQueryText(saved: SavedProperty): string {
-  const title = saved.listing.title.trim()
-  const description = (saved.listing.description ?? '').trim()
-  return [title, description].filter((part) => part.length > 0).join(' ')
-}
-
-export function MoreLikeThis({ saved }: MoreLikeThisProps) {
-  const propertyId = saved.property_id
-  const query = listingQueryText(saved)
+export function MoreLikeThis({ propertyId }: MoreLikeThisProps) {
   const loadSimilarFn = useServerFn(loadSimilarListings)
   const [items, setItems] = useState<SimilarListing[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -60,7 +75,7 @@ export function MoreLikeThis({ saved }: MoreLikeThisProps) {
     let ignore = false
 
     async function loadSimilar() {
-      if (!query) {
+      if (!propertyId) {
         if (!ignore) {
           setItems([])
           setStatus('ready')
@@ -68,9 +83,7 @@ export function MoreLikeThis({ saved }: MoreLikeThisProps) {
         return
       }
       try {
-        const result = await loadSimilarFn({
-          data: { query, excludeId: propertyId },
-        })
+        const result = await loadSimilarFn({ data: { propertyId } })
         if (!ignore) {
           if (!result.ok) {
             setStatus('error')
@@ -90,7 +103,7 @@ export function MoreLikeThis({ saved }: MoreLikeThisProps) {
     return () => {
       ignore = true
     }
-  }, [loadSimilarFn, propertyId, query])
+  }, [loadSimilarFn, propertyId])
 
   if (status === 'loading') {
     return <p>Looking for similar listings…</p>

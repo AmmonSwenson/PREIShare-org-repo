@@ -55,7 +55,7 @@ function SavedPage() {
                 <p className="mb-3 text-lg font-semibold text-[var(--sea-ink)]">
                   {item.listing.title}
                 </p>
-                <MoreLikeThis saved={item} />
+                <MoreLikeThis propertyId={item.property_id} />
               </li>
             ))}
           </ul>
