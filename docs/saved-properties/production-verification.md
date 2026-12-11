@@ -85,7 +85,7 @@ curl POST /api/properties/search JSON query denver: HTTP 503, error Search is no
 
 curl /saved-properties: HTTP 404. Not used as Saved.
 
-Production client module supabase.client-D9y5epvW.js throws Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. No key, no eyJ, no supabase.co URL in that file.
+Production client module supabase.client-D9y5epvW.js throws Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. No secret values were in that file.
 
 No Investor A account. Did not type a password. Did not save, did not open a signed-in /saved list, did not see More Like This, did not remove a save.
 No Investor B account. Privacy not observed. Not assumed.
